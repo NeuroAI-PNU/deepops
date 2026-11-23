@@ -5,6 +5,7 @@
 #   300 W: fans  ~6,100 rpm (= idle), server 924 W, ~233 TFLOPS/GPU (59 %)
 #   NOTE: the numbers above are 3.5-min runs and underestimate fans (they lag ~1-2 min behind GPU temp).
 #   8-10 min steady state, one card fully loaded: 400 W -> 9-10k rpm; 300 W -> GPU 71 C, fans idle (~6,000 rpm).
+# 2026-11-23: by day GPU1 SM clock is also capped (DAY_CLOCK_MHZ; empty = no cap).
 # 2026-11-20: time of day via /usr/local/sbin/nvidia-power-schedule.sh (day 300 W, 21:00-08:00 400 W);
 # nvidia-power-limit.timer re-runs this unit at 08:00 and 21:00. Change DAY_W/NIGHT_W below (300..600),
 # then `systemctl daemon-reload && systemctl restart nvidia-power-limit`.
@@ -15,7 +16,8 @@ Wants=nvidia-persistenced.service
 
 [Service]
 Type=oneshot
-Environment=DAY_W=300 NIGHT_W=400
+Environment=DAY_W=300 NIGHT_W=400 DAY_CLOCK_MHZ=1800
+Environment=DAY_CLOCK_GPU=GPU-1c9d3825-e836-f08e-7f60-e5b11f0dfe6a
 ExecStart=/usr/local/sbin/nvidia-power-schedule.sh
 
 [Install]
