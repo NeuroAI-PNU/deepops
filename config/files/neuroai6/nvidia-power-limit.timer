@@ -1,9 +1,9 @@
-# neuroai6: re-apply the time-of-day GPU power limit at 08:00 (day 300 W) and 21:00 (night 400 W).
+# neuroai6: re-apply the time-of-day GPU power limit at 07:00 (quiet: 300 W + GPU1 clock cap) and 23:00 (night: 400 W).
 [Unit]
-Description=Switch NVIDIA GPU power limit at 08:00 and 21:00
+Description=Switch NVIDIA GPU power limit at 07:00 and 23:00
 
 [Timer]
-OnCalendar=*-*-* 08,21:00:00
+OnCalendar=*-*-* 07,23:00:00
 Persistent=true
 
 [Install]
