@@ -229,11 +229,16 @@ slurm_cluster_install_singularity: no
 # - /sw:   shared space for software installs, used for Spack or EasyBuild
 #nfs_allowed_cidr: "192.168.0.0/24"
 
+# 2026-11-27: exports restricted from * to the cluster servers (fixed DHCP reservations on the router).
+# Anything on 192.168.0.0/24 (personal desktops, Wi-Fi laptops) could mount /home as root before.
+# no_root_squash is intentional: compute-node root writes to /home (prolog, home dir creation).
+# NFS trusts the client IP only, so personal devices must also leave the server LAN.
+nfs_client_hosts: [192.168.0.6, 192.168.0.9, 192.168.0.12, 192.168.0.33, 192.168.0.36, 192.168.0.37, 192.168.0.106]
 nfs_exports:
   - path: /srv/nfs4/
-    options: "*(rw,sync,fsid=0,crossmnt,no_subtree_check)"
+    options: "{{ nfs_client_hosts | map('regex_replace', '$', '(rw,sync,fsid=0,crossmnt,no_subtree_check)') | join(' ') }}"
   - path: /srv/nfs4/home
-    options: "*(rw,sync,no_root_squash,no_subtree_check)"
+    options: "{{ nfs_client_hosts | map('regex_replace', '$', '(rw,sync,no_root_squash,no_subtree_check)') | join(' ') }}"
 #  - path: /srv/nfs4/sw
 #    options: "*(rw,sync,no_root_squash,no_subtree_check)"
 nfs_mounts:
