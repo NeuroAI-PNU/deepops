@@ -689,15 +689,27 @@ groups:
             `ssh ldap "systemctl list-timers xcc-redfish-probe.timer; sudo journalctl -u xcc-redfish-probe -n 5"`
 
       - alert: Neuroai6FanLoudDaytime
-        expr: avg_over_time(max(xcc_fan_rpm{node="neuroai6"})[10m:1m]) > 8500 and on() (hour() >= 23 or hour() < 12)
+        expr: avg_over_time(max(xcc_fan_rpm{node="neuroai6"})[10m:1m]) > 8500 and on() (hour() >= 22 or hour() < 14)
         for: 30m
         labels:
           severity: warning
         annotations:
           summary: "neuroai6 fans loud in daytime ({{ $value | humanize }} rpm)"
           description: |-
-            neuroai6: fans have averaged over 8,500 rpm for 30+ minutes during the day (08-21 KST), audible next door. Usually both Blackwells are full at 300 W, worse when the server-room intake is warm (spec <= 25 C).
+            neuroai6: fans have averaged over 8,500 rpm for 30+ minutes during quiet hours (07-23 KST, matches the 300 W window since 2026-11-27), audible next door. Usually both Blackwells are full at 300 W, worse when the server-room intake is warm (spec <= 25 C).
 
             `squeue -w neuroai6`
+
+      - alert: Neuroai2GpuHot
+        expr: max_over_time(DCGM_FI_DEV_GPU_TEMP{instance=~"neuroai2.*"}[5m]) > 88
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "neuroai2 GPU hot ({{ $value }} C)"
+          description: |-
+            neuroai2: RTX 6000 Ada has been above 88 C for 10+ minutes ({{ $value }} C). Blower card, usually 80-87 C under load; above ~89 C it starts to slow down. Check the front intake of rack 2 / the case is not blocked. If it keeps happening, lower the power limit to ~270 W.
+
+            `ssh neuroai2 nvidia-smi --query-gpu=temperature.gpu,clocks_throttle_reasons.active,fan.speed,power.draw --format=csv`
 
 {% endraw %}
