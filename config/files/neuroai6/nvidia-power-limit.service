@@ -17,7 +17,7 @@ Wants=nvidia-persistenced.service
 [Service]
 Type=oneshot
 Environment=DAY_W=300 NIGHT_W=400 DAY_CLOCK_MHZ=1800 NIGHT_START=23 NIGHT_END=7
-Environment=DAY_CLOCK_GPU=GPU-1c9d3825-e836-f08e-7f60-e5b11f0dfe6a
+Environment=DAY_CLOCK_GPU=GPU-c2be2c34-f8fd-a40b-d14a-107920d56b53,GPU-1c9d3825-e836-f08e-7f60-e5b11f0dfe6a
 ExecStart=/usr/local/sbin/nvidia-power-schedule.sh
 
 [Install]
