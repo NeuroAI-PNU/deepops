@@ -712,14 +712,14 @@ groups:
 
             `ssh neuroai2 nvidia-smi --query-gpu=temperature.gpu,clocks_throttle_reasons.active,fan.speed,power.draw --format=csv`
       - alert: Neuroai6InletHot
-        expr: avg_over_time(xcc_temperature_celsius{node="neuroai6",name="Ambient Temp"}[10m]) > 26
+        expr: avg_over_time(xcc_temperature_celsius{node="neuroai6",name="Ambient Temp"}[10m]) > 27
         for: 30m
         labels:
           severity: warning
         annotations:
           summary: "neuroai6 intake {{ $value }} C (limit 25 C)"
           description: |-
-            neuroai6: server intake (XCC Ambient Temp) has averaged over 26 C for 30+ minutes ({{ $value }} C). Lenovo's limit for the SR650a V4 + RTX PRO 6000 configuration is 25 C; above it the fans run harder and the GPUs may slow down. Check the room's air conditioning (is it on, does it reach the rack fronts) and that nothing blocks the front of rack 1.
+            neuroai6: server intake (XCC Ambient Temp) has averaged over 27 C for 30+ minutes (threshold raised from 26 on 2026-12-11 while the adjacent lab heating is sorted out) ({{ $value }} C). Lenovo's limit for the SR650a V4 + RTX PRO 6000 configuration is 25 C; above it the fans run harder and the GPUs may slow down. Check the room's air conditioning (is it on, does it reach the rack fronts) and that nothing blocks the front of rack 1.
 
             `ssh neuroai6 nvidia-smi --query-gpu=temperature.gpu,clocks_throttle_reasons.active,power.draw --format=csv`
 
